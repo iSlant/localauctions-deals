@@ -1,0 +1,6 @@
+cache.json
+alerted.json
+inspect/
+__pycache__/
+*.pyc
+.DS_Store

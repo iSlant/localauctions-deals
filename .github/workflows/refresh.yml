@@ -1,0 +1,43 @@
+name: Refresh LocalAuctions Deals
+
+on:
+  schedule:
+    # Hourly from 6:00 AM to 10:00 PM MST (UTC-7, Arizona has no DST) = 13:00-23:00 and 00:00-05:00 UTC
+    - cron: '0 13-23,0-5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-deals
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/Phoenix
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Scan LocalAuctions and export deals.json
+        run: python3 export.py --output deals.json
+
+      - name: Commit and push if deals.json changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deals.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh deals.json ($(date '+%Y-%m-%d %H:%M %Z'))"
+            git push
+          else
+            echo "No changes to deals.json"
+          fi

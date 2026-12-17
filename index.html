@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="AZ Auction Deals" />
+  <title>LocalAuctions · Tiny-Home Deals</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.14);
+      --urgent: #f87171;
+      --urgent-bg: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.35;
+      padding-bottom: 48px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-inner, main, footer {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--good);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot.stale { background: var(--warn); }
+    .dot.err { background: var(--urgent); }
+
+    .refresh-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .refresh-btn:active { opacity: 0.75; }
+
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .chip:active { transform: scale(0.97); }
+    .chip .cnt {
+      font-size: 0.7rem;
+      opacity: 0.85;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .chip.active {
+      color: #fff;
+      border-color: var(--chip-color, var(--accent));
+      background: var(--chip-bg, rgba(56, 189, 248, 0.22));
+    }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .sort-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .summary-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    main {
+      padding: 14px;
+    }
+
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+    @media (min-width: 1020px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .card:hover { border-color: #3b527a; }
+    .card:active { transform: scale(0.992); }
+    .card.urgent { border-color: rgba(248, 113, 113, 0.55); }
+
+    .card-top {
+      display: flex;
+      gap: 11px;
+      padding: 11px;
+    }
+
+    .thumb-wrap {
+      width: 92px;
+      height: 92px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--dim);
+      font-size: 0.72rem;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pct-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(11, 17, 32, 0.88);
+      color: var(--good);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-title {
+      font-size: 0.88rem;
+      font-weight: 650;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .seller-line {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .all-in {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--good);
+    }
+
+    .bid-detail {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .retail-detail {
+      font-size: 0.74rem;
+      color: var(--dim);
+    }
+
+    .card-foot {
+      padding: 8px 11px 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(38, 51, 77, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-left {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .time-left.urgent {
+      color: var(--urgent);
+      background: var(--urgent-bg);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .close-mst {
+      color: var(--muted);
+    }
+
+    .pickup-line {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tags-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cat-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .cond-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .flag-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+    }
+
+    footer {
+      padding: 8px 14px 20px;
+      font-size: 0.75rem;
+      color: var(--dim);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-row">
+        <h1>LocalAuctions · Tiny-Home Deals</h1>
+        <div class="meta-bar">
+          <span id="statusDot" class="dot"></span>
+          <span id="updatedText">Loading deals…</span>
+          <button id="refreshBtn" class="refresh-btn" type="button" title="Reload deals.json">Refresh</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div id="categoryChips" class="chips" role="tablist" aria-label="Filter by category"></div>
+        <div class="sort-row">
+          <div class="sort-group" role="group" aria-label="Sort deals">
+            <button class="sort-btn active" data-sort="score" type="button">Top score</button>
+            <button class="sort-btn" data-sort="closing" type="button">Closing soonest</button>
+            <button class="sort-btn" data-sort="pct" type="button">Lowest %</button>
+          </div>
+          <div id="summaryCount" class="summary-count"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <div class="empty-state">Loading active Arizona deals…</div>
+  </main>
+
+  <footer>
+    Photo checks happen in chat alerts; inspect at pickup. All-in includes buyer's premium + tax. Times in MST (Arizona).
+  </footer>
+
+  <script>
+    const CATEGORIES = [
+      { key: "doors_windows_insulation", label: "Doors / Windows / Insulation", color: "#fb923c", bg: "rgba(251, 146, 60, 0.18)" },
+      { key: "plumbing_bath",            label: "Plumbing / Bath",              color: "#38bdf8", bg: "rgba(56, 189, 248, 0.18)" },
+      { key: "electrical_solar",         label: "Electrical / Solar",           color: "#facc15", bg: "rgba(250, 204, 21, 0.18)" },
+      { key: "hvac_appliances",          label: "HVAC / Appliances",            color: "#2dd4bf", bg: "rgba(45, 212, 191, 0.18)" },
+      { key: "flooring_cabinets",        label: "Flooring / Cabinets",          color: "#c084fc", bg: "rgba(192, 132, 252, 0.18)" },
+      { key: "tools_jobsite",            label: "Tools / Jobsite",              color: "#fb7185", bg: "rgba(251, 113, 133, 0.18)" },
+    ];
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+
+    const COND_LABELS = {
+      factory_sealed: "Factory Sealed",
+      new: "New",
+      new_open_box: "New Open Box",
+      open_box: "Open Box",
+      new_no_box: "New (No Box)",
+    };
+
+    const state = {
+      data: null,
+      selectedCat: "all",
+      sort: "score",
+    };
+
+    const els = {
+      statusDot: document.getElementById("statusDot"),
+      updatedText: document.getElementById("updatedText"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      categoryChips: document.getElementById("categoryChips"),
+      summaryCount: document.getElementById("summaryCount"),
+      app: document.getElementById("app"),
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function money(n) {
+      const num = Number(n || 0);
+      return "$" + num.toLocaleString("en-US", {
+        minimumFractionDigits: num < 100 && num % 1 !== 0 ? 2 : 0,
+        maximumFractionDigits: num < 100 && num % 1 !== 0 ? 2 : 0,
+      });
+    }
+
+    function formatUpdatedAgo(unixSec) {
+      if (!unixSec) return "Updated unknown";
+      const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - unixSec));
+      if (diffSec < 60) return "Updated just now";
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return "Updated " + mins + " min ago";
+      const hrs = Math.floor(mins / 60);
+      const remM = mins % 60;
+      if (hrs < 24) return "Updated " + hrs + "h " + (remM ? remM + "m " : "") + "ago";
+      const days = Math.floor(hrs / 24);
+      return "Updated " + days + "d ago";
+    }
+
+    function formatTimeLeft(endsUnix) {
+      const diffSec = Math.floor(endsUnix - Date.now() / 1000);
+      if (diffSec <= 0) return { text: "Closed", urgent: false, closed: true };
+      const urgent = diffSec <= 7200;
+      const d = Math.floor(diffSec / 86400);
+      const h = Math.floor((diffSec % 86400) / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      if (d > 0) return { text: d + "d " + h + "h left", urgent, closed: false };
+      if (h > 0) return { text: h + "h " + m + "m left", urgent, closed: false };
+      return { text: Math.max(1, m) + "m left", urgent: true, closed: false };
+    }
+
+    function formatCloseMst(endsUnix) {
+      if (!endsUnix) return "";
+      const d = new Date(endsUnix * 1000);
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Phoenix",
+        weekday: "short",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      }).format(d);
+      return parts + " MST";
+    }
+
+    function activeDeals() {
+      if (!state.data || !Array.isArray(state.data.deals)) return [];
+      const nowSec = Date.now() / 1000;
+      return state.data.deals.filter(d => !d.ends_unix || d.ends_unix > nowSec);
+    }
+
+    function sortDeals(list) {
+      const copy = list.slice();
+      if (state.sort === "closing") {
+        copy.sort((a, b) => (a.ends_unix || 9e12) - (b.ends_unix || 9e12));
+      } else if (state.sort === "pct") {
+        copy.sort((a, b) => (a.pct_of_retail ?? 9) - (b.pct_of_retail ?? 9));
+      } else {
+        copy.sort((a, b) => (b.deal_score ?? 0) - (a.deal_score ?? 0));
+      }
+      return copy;
+    }
+
+    function renderChips(openDeals) {
+      const counts = {};
+      for (const c of CATEGORIES) counts[c.key] = 0;
+      for (const d of openDeals) {
+        for (const cat of (d.categories || [])) {
+          if (cat in counts) counts[cat]++;
+        }
+      }
+
+      const items = [
+        { key: "all", label: "All", count: openDeals.length, color: "#38bdf8", bg: "rgba(56, 189, 248, 0.22)" },
+        ...CATEGORIES.map(c => ({ ...c, count: counts[c.key] })),
+      ];
+
+      els.categoryChips.innerHTML = items.map(item => {
+        const active = state.selectedCat === item.key ? " active" : "";
+        return `<button class="chip${active}" type="button" data-cat="${esc(item.key)}" style="--chip-color:${item.color};--chip-bg:${item.bg}">
+          <span>${esc(item.label)}</span>
+          <span class="cnt">${item.count}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderCard(d) {
+      const tl = formatTimeLeft(d.ends_unix);
+      const pct = Math.round((d.pct_of_retail || 0) * 100);
+      const bidText = d.current_bid > 0
+        ? `${money(d.current_bid)} bid (${d.bid_count || 1})`
+        : `No bids · ${money(d.starting_bid || 5)} start`;
+      const condText = COND_LABELS[d.condition_label] || "";
+      const hasBoxDmg = Array.isArray(d.flags) && d.flags.includes("box_damage_note");
+      const thumb = d.thumb_url || d.image_url || "";
+
+      const catTags = (d.categories || []).map(k => {
+        const c = CAT_MAP[k];
+        if (!c) return "";
+        return `<span class="cat-tag" style="color:${c.color};background:${c.bg};border-color:${c.color}44">${esc(c.label)}</span>`;
+      }).join("");
+
+      const locParts = [d.seller, d.city, d.distance_mi != null ? d.distance_mi + " mi" : ""].filter(Boolean).join(" · ");
+
+      return `<a class="card${tl.urgent ? " urgent" : ""}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="card-top">
+          <div class="thumb-wrap">
+            ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : "No photo"}
+            <span class="pct-badge">${pct}%</span>
+          </div>
+          <div class="card-body">
+            <div class="item-title">${esc(d.title)}</div>
+            <div class="seller-line">${esc(locParts)}</div>
+            <div class="price-row">
+              <span class="all-in">${money(d.all_in)} all-in</span>
+              <span class="bid-detail">${esc(bidText)}</span>
+            </div>
+            <div class="retail-detail">Retail ${money(d.retail)}</div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="time-row">
+            <span class="time-left${tl.urgent ? " urgent" : ""}">${esc(tl.text)}</span>
+            <span class="close-mst">${esc(formatCloseMst(d.ends_unix))}</span>
+          </div>
+          ${d.pickup_window ? `<div class="pickup-line" title="${esc(d.pickup_window)}">Pickup: ${esc(d.pickup_window)}</div>` : ""}
+          <div class="tags-row">
+            ${catTags}
+            ${condText ? `<span class="cond-tag">${esc(condText)}</span>` : ""}
+            ${hasBoxDmg ? `<span class="flag-tag">Box wear noted</span>` : ""}
+          </div>
+        </div>
+      </a>`;
+    }
+
+    function renderSection(title, subtitle, deals) {
+      const body = deals.length
+        ? `<div class="grid">${deals.map(renderCard).join("")}</div>`
+        : `<div class="empty-state">No open deals match this filter right now.</div>`;
+      return `<section class="section">
+        <div class="section-head">
+          <h2 class="section-title">${esc(title)}</h2>
+          <span class="section-sub">${deals.length} ${deals.length === 1 ? "lot" : "lots"} · ${esc(subtitle)}</span>
+        </div>
+        ${body}
+      </section>`;
+    }
+
+    function render() {
+      if (!state.data) return;
+      const openDeals = activeDeals();
+      renderChips(openDeals);
+
+      const ageMin = Math.floor((Date.now() / 1000 - (state.data.generated_unix || 0)) / 60);
+      els.statusDot.className = "dot" + (ageMin > 120 ? " stale" : "");
+      els.updatedText.textContent = formatUpdatedAgo(state.data.generated_unix);
+
+      const filtered = state.selectedCat === "all"
+        ? openDeals
+        : openDeals.filter(d => (d.categories || []).includes(state.selectedCat));
+
+      const wv = sortDeals(filtered.filter(d => d.tier === "west_valley"));
+      const far = sortDeals(filtered.filter(d => d.tier === "farther_metro"));
+
+      els.summaryCount.textContent = `${filtered.length} open${state.data.az_auctions ? " · " + state.data.az_auctions + " AZ auctions" : ""}`;
+
+      els.app.innerHTML =
+        renderSection("West Valley · under 50% of retail", "≤15 mi from Surprise", wv) +
+        renderSection("Far Phoenix · huge deals (≤35%)", "15–50 mi · ≥$300 retail", far);
+    }
+
+    async function loadDeals() {
+      try {
+        els.refreshBtn.disabled = true;
+        const res = await fetch("deals.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        state.data = await res.json();
+        render();
+      } catch (err) {
+        els.statusDot.className = "dot err";
+        els.updatedText.textContent = "Failed to load deals.json";
+        if (!state.data) {
+          els.app.innerHTML = `<div class="empty-state">Could not load deals.json (${esc(err.message)}).</div>`;
+        }
+      } finally {
+        els.refreshBtn.disabled = false;
+      }
+    }
+
+    els.categoryChips.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.selectedCat = btn.dataset.cat;
+      render();
+    });
+
+    document.querySelector(".sort-group").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sort-btn");
+      if (!btn) return;
+      state.sort = btn.dataset.sort;
+      document.querySelectorAll(".sort-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    els.refreshBtn.addEventListener("click", loadDeals);
+
+    // Tick countdowns + hide closed lots every 30s
+    setInterval(() => {
+      if (state.data) render();
+    }, 30000);
+
+    // Re-fetch deals.json every 5 minutes while page is open
+    setInterval(() => {
+      if (!document.hidden) loadDeals();
+    }, 5 * 60 * 1000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.data) {
+        const ageSec = Date.now() / 1000 - (state.data.generated_unix || 0);
+        if (ageSec > 300) loadDeals();
+        else render();
+      }
+    });
+
+    loadDeals();
+  </script>
+</body>
+</html>
