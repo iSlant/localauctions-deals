@@ -126,6 +126,10 @@ def main() -> int:
                 pass
 
     now_ts = time.time()
+    if not scan.get("auctions"):
+        print("ERROR: scan returned 0 auctions (likely blocked from runner IP); refusing to overwrite deals.json", file=sys.stderr)
+        return 2
+
     passed, _near, stats, _rejects, _auctions_info = watch.evaluate(scan, now_ts)
     checklist_items = load_checklist(args.checklist)
 
