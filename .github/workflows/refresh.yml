@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TZ: America/Phoenix
+      WEBHOOK_URL: https://api2.cursor.sh/automations/webhook/ba8c79c4-6880-5a0b-9aa6-1f0da25eb6b1
+      PAGE_URL: https://islant.github.io/localauctions-deals/
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,16 +30,21 @@ jobs:
           python-version: '3.12'
 
       - name: Scan LocalAuctions and export deals.json
-        run: python3 export.py --output deals.json
+        run: python3 export.py --output deals.json --checklist checklist.json
 
-      - name: Commit and push if deals.json changed
+      - name: Check for newly seen lots and notify webhook
+        env:
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: python3 notify_new.py --deals deals.json --notified notified.json
+
+      - name: Commit and push if deals.json or notified.json changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deals.json
+          git add deals.json notified.json
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh deals.json ($(date '+%Y-%m-%d %H:%M %Z'))"
+            git commit -m "Refresh deals ($(date '+%Y-%m-%d %H:%M %Z'))"
             git push
           else
-            echo "No changes to deals.json"
+            echo "No changes to commit"
           fi

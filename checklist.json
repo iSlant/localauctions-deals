@@ -1,0 +1,432 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "exterior-door",
+      "category": "doors_windows_insulation",
+      "label": "Exterior door",
+      "keywords": [
+        "front door",
+        "entry door",
+        "exterior door",
+        "prehung door",
+        "patio door",
+        "french door",
+        "fiberglass door",
+        "steel door"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "interior-doors",
+      "category": "doors_windows_insulation",
+      "label": "Interior doors",
+      "keywords": [
+        "interior door",
+        "barn door",
+        "bifold door",
+        "pocket door",
+        "slab door",
+        "closet door"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "windows",
+      "category": "doors_windows_insulation",
+      "label": "Windows",
+      "keywords": [
+        "single-hung window",
+        "double-hung window",
+        "sliding window",
+        "casement window",
+        "vinyl window",
+        "awning window",
+        "picture window",
+        "egress window"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "insulation",
+      "category": "doors_windows_insulation",
+      "label": "Insulation",
+      "keywords": [
+        "insulation",
+        "r-13",
+        "r-15",
+        "r-19",
+        "r-21",
+        "r-30",
+        "r-38",
+        "rockwool",
+        "foam board",
+        "radiant barrier"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "water-heater",
+      "category": "plumbing_bath",
+      "label": "Tankless / water heater",
+      "keywords": [
+        "water heater",
+        "tankless"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "toilet",
+      "category": "plumbing_bath",
+      "label": "Toilet",
+      "keywords": [
+        "toilet",
+        "commode"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "vanity-sink",
+      "category": "plumbing_bath",
+      "label": "Vanity + sink",
+      "keywords": [
+        "vanity",
+        "bathroom sink",
+        "vessel sink",
+        "pedestal sink"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "shower-tub",
+      "category": "plumbing_bath",
+      "label": "Shower / tub",
+      "keywords": [
+        "shower",
+        "bathtub",
+        "alcove tub",
+        "soaking tub",
+        "air bath",
+        "bath tub",
+        "tub surround"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "kitchen-sink",
+      "category": "plumbing_bath",
+      "label": "Kitchen sink",
+      "keywords": [
+        "kitchen sink",
+        "farmhouse sink",
+        "apron-front",
+        "workstation sink",
+        "undermount sink",
+        "drop-in sink"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "faucets",
+      "category": "plumbing_bath",
+      "label": "Faucets",
+      "keywords": [
+        "faucet",
+        "showerhead",
+        "shower head",
+        "mixing valve"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "water-softener",
+      "category": "plumbing_bath",
+      "label": "Water softener / filter",
+      "keywords": [
+        "water softener",
+        "water filter",
+        "filtration system",
+        "reverse osmosis",
+        "whole house filter",
+        "whole-house water"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "breaker-panel",
+      "category": "electrical_solar",
+      "label": "Breaker panel",
+      "keywords": [
+        "load center",
+        "breaker panel",
+        "main panel",
+        "subpanel",
+        "sub panel",
+        "csed",
+        "meter main"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "breakers",
+      "category": "electrical_solar",
+      "label": "Breakers",
+      "keywords": [
+        "circuit breaker",
+        "afci",
+        "gfci breaker",
+        "dual function breaker",
+        "tandem breaker",
+        "homeline"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "wire",
+      "category": "electrical_solar",
+      "label": "Electrical wire",
+      "keywords": [
+        "romex",
+        "nm-b",
+        "thhn",
+        "uf-b",
+        "electrical wire",
+        "copper wire",
+        "12/2",
+        "14/2",
+        "10/2",
+        "6/3",
+        "8/3"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "lighting",
+      "category": "electrical_solar",
+      "label": "Lighting",
+      "keywords": [
+        "recessed light",
+        "can light",
+        "wafer light",
+        "led fixture",
+        "ceiling light",
+        "sconce",
+        "vanity light",
+        "pendant light",
+        "flood light",
+        "track light",
+        "chandelier"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "solar",
+      "category": "electrical_solar",
+      "label": "Solar panels / inverter / batteries",
+      "keywords": [
+        "solar panel",
+        "inverter",
+        "lifepo4",
+        "solar generator",
+        "power station",
+        "charge controller",
+        "mppt"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "mini-split",
+      "category": "hvac_appliances",
+      "label": "Mini-split HVAC",
+      "keywords": [
+        "mini split",
+        "mini-split",
+        "ductless",
+        "heat pump",
+        "air conditioner",
+        "ptac"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "fridge",
+      "category": "hvac_appliances",
+      "label": "Refrigerator",
+      "keywords": [
+        "refrigerator",
+        "fridge",
+        "freezer"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "range-cooktop",
+      "category": "hvac_appliances",
+      "label": "Range / cooktop",
+      "keywords": [
+        "electric range",
+        "gas range",
+        "slide-in range",
+        "freestanding range",
+        "cooktop",
+        "wall oven",
+        "induction range"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "range-hood",
+      "category": "hvac_appliances",
+      "label": "Range hood",
+      "keywords": [
+        "range hood",
+        "vent hood",
+        "exhaust hood",
+        "canopy hood"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "washer-dryer",
+      "category": "hvac_appliances",
+      "label": "Washer / dryer",
+      "keywords": [
+        "washer",
+        "dryer",
+        "laundry tower",
+        "laundry center",
+        "washcombo"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "microwave",
+      "category": "hvac_appliances",
+      "label": "Microwave",
+      "keywords": [
+        "microwave"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "flooring",
+      "category": "flooring_cabinets",
+      "label": "Flooring",
+      "keywords": [
+        "vinyl plank",
+        "lvp",
+        "laminate flooring",
+        "hardwood flooring",
+        "engineered wood",
+        "porcelain tile",
+        "ceramic tile",
+        "flooring"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "kitchen-cabinets",
+      "category": "flooring_cabinets",
+      "label": "Kitchen cabinets",
+      "keywords": [
+        "kitchen cabinet",
+        "base cabinet",
+        "wall cabinet",
+        "pantry cabinet",
+        "shaker cabinet"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "countertop",
+      "category": "flooring_cabinets",
+      "label": "Countertop",
+      "keywords": [
+        "countertop",
+        "butcher block",
+        "quartz top",
+        "granite top"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "table-saw",
+      "category": "tools_jobsite",
+      "label": "Table saw",
+      "keywords": [
+        "table saw"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "miter-saw",
+      "category": "tools_jobsite",
+      "label": "Miter saw",
+      "keywords": [
+        "miter saw",
+        "chop saw"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "rotary-hammer",
+      "category": "tools_jobsite",
+      "label": "Rotary hammer / breaker",
+      "keywords": [
+        "rotary hammer",
+        "sds-max",
+        "sds-plus",
+        "demolition hammer",
+        "mx fuel"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "nailers",
+      "category": "tools_jobsite",
+      "label": "Nailers",
+      "keywords": [
+        "nailer",
+        "brad nailer",
+        "finish nailer",
+        "framing nailer",
+        "pin nailer"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "compressor",
+      "category": "tools_jobsite",
+      "label": "Air compressor",
+      "keywords": [
+        "air compressor",
+        "compressor"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "shop-vac",
+      "category": "tools_jobsite",
+      "label": "Shop vac",
+      "keywords": [
+        "shop vac",
+        "shop vacuum",
+        "wet/dry vac",
+        "wet-dry vac",
+        "dust extractor"
+      ],
+      "status": "needed"
+    },
+    {
+      "id": "laser-level",
+      "category": "tools_jobsite",
+      "label": "Laser level",
+      "keywords": [
+        "laser level",
+        "cross line laser",
+        "rotary laser"
+      ],
+      "status": "needed"
+    }
+  ]
+}

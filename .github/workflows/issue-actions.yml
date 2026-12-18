@@ -1,0 +1,45 @@
+name: Handle Owner Issue Actions
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  process-issue:
+    if: github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/Phoenix
+      WEBHOOK_URL: https://api2.cursor.sh/automations/webhook/ba8c79c4-6880-5a0b-9aa6-1f0da25eb6b1
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Process checklist-sync or bid-request
+        run: python3 handle_issue.py
+
+      - name: Commit checklist or deals updates if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add checklist.json deals.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync checklist from issue #${ISSUE_NUMBER}"
+            git push
+          else
+            echo "No repo file changes"
+          fi

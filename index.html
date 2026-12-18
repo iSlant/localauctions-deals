@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="AZ Auction Deals" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1120'/><path d='M14 34 L32 16 L50 34 V50 H38 V38 H26 V50 H14 Z' fill='%2338bdf8'/></svg>" />
   <title>LocalAuctions · Tiny-Home Deals</title>
   <style>
     :root {
@@ -42,7 +43,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(11, 17, 32, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -64,12 +65,9 @@
 
     h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .meta-bar {
@@ -88,21 +86,25 @@
       display: inline-block;
       flex-shrink: 0;
     }
-
     .dot.stale { background: var(--warn); }
     .dot.err { background: var(--urgent); }
 
-    .refresh-btn {
+    .btn-pill {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .refresh-btn:active { opacity: 0.75; }
+    .btn-pill:active { opacity: 0.75; }
+    .btn-pill.primary {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
 
     .controls {
       margin-top: 10px;
@@ -134,10 +136,8 @@
       background: var(--surface);
       color: var(--muted);
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
       user-select: none;
     }
-    .chip:active { transform: scale(0.97); }
     .chip .cnt {
       font-size: 0.7rem;
       opacity: 0.85;
@@ -172,9 +172,9 @@
       background: transparent;
       border: 0;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       cursor: pointer;
     }
@@ -184,16 +184,157 @@
     }
 
     .summary-count {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
     main {
-      padding: 14px;
+      padding: 12px 14px;
     }
 
+    /* Collapsible Build Checklist */
+    .checklist-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .checklist-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .checklist-toggle-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .unsynced-dot {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.68rem;
+    }
+
+    .checklist-body {
+      border-top: 1px solid var(--border);
+      padding: 12px 13px;
+      display: none;
+    }
+    .checklist-panel.open .checklist-body { display: block; }
+
+    .checklist-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .checklist-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .cl-groups {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .cl-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1020px) {
+      .cl-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .cl-group {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(38, 51, 77, 0.7);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .cl-group-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .cl-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .cl-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--good);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cl-item.bought .cl-label {
+      text-decoration: line-through;
+      color: var(--dim);
+    }
+
+    .add-item-form {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 680px) {
+      .add-item-form { grid-template-columns: 1.2fr 1.1fr 1.4fr auto; align-items: end; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.82rem;
+    }
+
+    /* Sections & Cards */
     .section {
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .section-head {
@@ -208,13 +349,12 @@
 
     .section-title {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      color: var(--text);
     }
 
     .section-sub {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -224,7 +364,6 @@
       grid-template-columns: 1fr;
       gap: 10px;
     }
-
     @media (min-width: 680px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     }
@@ -239,23 +378,22 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.15s ease, transform 0.1s ease;
+      transition: border-color 0.15s ease;
     }
     .card:hover { border-color: #3b527a; }
-    .card:active { transform: scale(0.992); }
     .card.urgent { border-color: rgba(248, 113, 113, 0.55); }
 
-    .card-top {
+    .card-link {
       display: flex;
       gap: 11px;
       padding: 11px;
+      text-decoration: none;
+      color: inherit;
     }
 
     .thumb-wrap {
-      width: 92px;
-      height: 92px;
+      width: 90px;
+      height: 90px;
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-2);
@@ -267,7 +405,6 @@
       color: var(--dim);
       font-size: 0.72rem;
     }
-
     .thumb-wrap img {
       width: 100%;
       height: 100%;
@@ -286,7 +423,6 @@
       padding: 2px 6px;
       font-size: 0.7rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
     }
 
     .card-body {
@@ -294,11 +430,11 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .item-title {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 650;
       color: var(--text);
       display: -webkit-box;
@@ -308,7 +444,7 @@
     }
 
     .seller-line {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -324,18 +460,18 @@
     }
 
     .all-in {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--good);
     }
 
     .bid-detail {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
     }
 
     .retail-detail {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--dim);
     }
 
@@ -357,10 +493,7 @@
       flex-wrap: wrap;
     }
 
-    .time-left {
-      font-weight: 700;
-      color: var(--text);
-    }
+    .time-left { font-weight: 700; color: var(--text); }
     .time-left.urgent {
       color: var(--urgent);
       background: var(--urgent-bg);
@@ -368,9 +501,7 @@
       border-radius: 999px;
     }
 
-    .close-mst {
-      color: var(--muted);
-    }
+    .close-mst { color: var(--muted); }
 
     .pickup-line {
       color: var(--muted);
@@ -387,7 +518,7 @@
     }
 
     .cat-tag {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -395,7 +526,7 @@
     }
 
     .cond-tag {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 999px;
@@ -404,7 +535,7 @@
     }
 
     .flag-tag {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 999px;
@@ -412,19 +543,203 @@
       color: var(--warn);
     }
 
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed rgba(38, 51, 77, 0.7);
+      flex-wrap: wrap;
+    }
+
+    .cl-match-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .cl-match-pill {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+
+    .bought-btn {
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bought-btn:active { opacity: 0.75; }
+
+    .bid-btn {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .bid-btn.pending {
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
     .empty-state {
-      padding: 24px 16px;
+      padding: 22px 14px;
       text-align: center;
       color: var(--muted);
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
+    }
+
+    /* Bid Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .modal-lot-title {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .modal-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    .max-bid-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .all-in-preview {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--good);
+      font-weight: 700;
+    }
+    .all-in-preview.bad { color: var(--urgent); }
+
+    .red-warning {
+      margin: 12px 0;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .confirm-check input {
+      width: 17px;
+      height: 17px;
+      margin-top: 1px;
+      accent-color: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      background: #dc2626;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirm:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     footer {
       padding: 8px 14px 20px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--dim);
       text-align: center;
     }
@@ -438,7 +753,7 @@
         <div class="meta-bar">
           <span id="statusDot" class="dot"></span>
           <span id="updatedText">Loading deals…</span>
-          <button id="refreshBtn" class="refresh-btn" type="button" title="Reload deals.json">Refresh</button>
+          <button id="refreshBtn" class="btn-pill" type="button">Refresh</button>
         </div>
       </div>
 
@@ -456,15 +771,88 @@
     </div>
   </header>
 
-  <main id="app">
-    <div class="empty-state">Loading active Arizona deals…</div>
+  <main>
+    <section id="checklistPanel" class="checklist-panel">
+      <button id="checklistToggle" class="checklist-toggle" type="button" aria-expanded="false">
+        <span>Build Checklist</span>
+        <span class="checklist-toggle-right">
+          <span id="unsyncedBadge" class="unsynced-dot" style="display:none">Unsynced</span>
+          <span id="checklistProgress">0 bought</span>
+          <span id="checklistChevron">▾</span>
+        </span>
+      </button>
+      <div class="checklist-body">
+        <div class="checklist-actions">
+          <span class="checklist-hint">Check off bought items to hide matching lots immediately. Sync saves to the scanner.</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="syncChecklistBtn" class="btn-pill primary" type="button">Sync checklist</button>
+            <button id="resetLocalBtn" class="btn-pill" type="button" title="Clear local overrides">Reset local</button>
+          </div>
+        </div>
+        <div id="checklistGroups" class="cl-groups"></div>
+        <form id="addItemForm" class="add-item-form">
+          <div class="field">
+            <label for="newLabel">New item label</label>
+            <input id="newLabel" type="text" placeholder="e.g. Tankless heater" required />
+          </div>
+          <div class="field">
+            <label for="newCategory">Category</label>
+            <select id="newCategory">
+              <option value="doors_windows_insulation">Doors / Windows / Insulation</option>
+              <option value="plumbing_bath">Plumbing / Bath</option>
+              <option value="electrical_solar">Electrical / Solar</option>
+              <option value="hvac_appliances">HVAC / Appliances</option>
+              <option value="flooring_cabinets">Flooring / Cabinets</option>
+              <option value="tools_jobsite">Tools / Jobsite</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newKeywords">Keywords (comma-separated)</label>
+            <input id="newKeywords" type="text" placeholder="e.g. water heater, tankless" />
+          </div>
+          <button class="btn-pill primary" type="submit" style="height:34px;padding:0 14px">Add item</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="app">
+      <div class="empty-state">Loading active Arizona deals…</div>
+    </div>
   </main>
+
+  <div id="bidModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bidModalHeading">
+    <div class="modal">
+      <h3 id="bidModalHeading">Request Bid via Clanker</h3>
+      <div id="bidLotTitle" class="modal-lot-title"></div>
+      <div id="bidModalStats" class="modal-stats"></div>
+      <div class="field">
+        <label for="maxBidInput">MAX BID ($ USD)</label>
+        <input id="maxBidInput" class="max-bid-input" type="number" step="0.5" min="1" inputmode="decimal" />
+      </div>
+      <div id="allInPreview" class="all-in-preview"></div>
+      <div class="red-warning">
+        This asks Clanker to place a REAL bid on LocalAuctions with your money. Nothing is submitted until you confirm once more in Grok Bot chat.
+      </div>
+      <label class="confirm-check">
+        <input id="bidConfirmCheck" type="checkbox" />
+        <span>I understand this commits real money if I win</span>
+      </label>
+      <div class="modal-buttons">
+        <button id="bidCancelBtn" class="btn-cancel" type="button">Cancel</button>
+        <button id="bidConfirmBtn" class="btn-confirm" type="button" disabled>Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     Photo checks happen in chat alerts; inspect at pickup. All-in includes buyer's premium + tax. Times in MST (Arizona).
   </footer>
 
   <script>
+    const REPO = "iSlant/localauctions-deals";
+    const LS_CHECKLIST = "la_checklist_overrides_v1";
+    const LS_PENDING_BIDS = "la_pending_bids_v1";
+
     const CATEGORIES = [
       { key: "doors_windows_insulation", label: "Doors / Windows / Insulation", color: "#fb923c", bg: "rgba(251, 146, 60, 0.18)" },
       { key: "plumbing_bath",            label: "Plumbing / Bath",              color: "#38bdf8", bg: "rgba(56, 189, 248, 0.18)" },
@@ -485,8 +873,10 @@
 
     const state = {
       data: null,
+      baseChecklist: [],
       selectedCat: "all",
       sort: "score",
+      activeBidLot: null,
     };
 
     const els = {
@@ -495,7 +885,27 @@
       refreshBtn: document.getElementById("refreshBtn"),
       categoryChips: document.getElementById("categoryChips"),
       summaryCount: document.getElementById("summaryCount"),
+      checklistPanel: document.getElementById("checklistPanel"),
+      checklistToggle: document.getElementById("checklistToggle"),
+      checklistChevron: document.getElementById("checklistChevron"),
+      checklistProgress: document.getElementById("checklistProgress"),
+      unsyncedBadge: document.getElementById("unsyncedBadge"),
+      checklistGroups: document.getElementById("checklistGroups"),
+      syncChecklistBtn: document.getElementById("syncChecklistBtn"),
+      resetLocalBtn: document.getElementById("resetLocalBtn"),
+      addItemForm: document.getElementById("addItemForm"),
+      newLabel: document.getElementById("newLabel"),
+      newCategory: document.getElementById("newCategory"),
+      newKeywords: document.getElementById("newKeywords"),
       app: document.getElementById("app"),
+      bidModalBackdrop: document.getElementById("bidModalBackdrop"),
+      bidLotTitle: document.getElementById("bidLotTitle"),
+      bidModalStats: document.getElementById("bidModalStats"),
+      maxBidInput: document.getElementById("maxBidInput"),
+      allInPreview: document.getElementById("allInPreview"),
+      bidConfirmCheck: document.getElementById("bidConfirmCheck"),
+      bidCancelBtn: document.getElementById("bidCancelBtn"),
+      bidConfirmBtn: document.getElementById("bidConfirmBtn"),
     };
 
     function esc(s) {
@@ -514,6 +924,100 @@
       });
     }
 
+    function money2(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function readJsonLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJsonLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getChecklistOverrides() {
+      const ov = readJsonLS(LS_CHECKLIST, { statuses: {}, customItems: [] });
+      if (!ov.statuses) ov.statuses = {};
+      if (!Array.isArray(ov.customItems)) ov.customItems = [];
+      return ov;
+    }
+
+    function getPendingBids() {
+      return readJsonLS(LS_PENDING_BIDS, {});
+    }
+
+    function getMergedChecklist() {
+      const ov = getChecklistOverrides();
+      const map = new Map();
+      for (const it of state.baseChecklist) {
+        const st = ov.statuses[it.id] || it.status || "needed";
+        map.set(it.id, { ...it, status: st });
+      }
+      for (const ci of ov.customItems) {
+        const st = ov.statuses[ci.id] || ci.status || "needed";
+        map.set(ci.id, { ...ci, status: st, custom: true });
+      }
+      return Array.from(map.values());
+    }
+
+    function hasUnsyncedChanges() {
+      const ov = getChecklistOverrides();
+      const baseMap = Object.fromEntries(state.baseChecklist.map(i => [i.id, i.status]));
+      for (const [id, st] of Object.entries(ov.statuses)) {
+        if (baseMap[id] && baseMap[id] !== st) return true;
+      }
+      return ov.customItems.some(ci => !(ci.id in baseMap));
+    }
+
+    function setChecklistStatus(itemId, status) {
+      const ov = getChecklistOverrides();
+      ov.statuses[itemId] = status;
+      writeJsonLS(LS_CHECKLIST, ov);
+      render();
+    }
+
+    function matchLotToChecklist(lot, checklistItems) {
+      const tl = String(lot.title || "").toLowerCase();
+      let isBought = false;
+      const matched = [];
+      for (const it of checklistItems) {
+        const kws = (it.keywords || []).map(k => String(k).toLowerCase()).filter(Boolean);
+        const hitById = Array.isArray(lot.checklist_ids) && lot.checklist_ids.includes(it.id);
+        const hitByKw = kws.some(kw => tl.includes(kw));
+        if (hitById || hitByKw) {
+          if (it.status === "bought") isBought = true;
+          else matched.push(it);
+        }
+      }
+      return { isBought, matched };
+    }
+
+    function minBidIncrement(cur) {
+      if (cur < 25) return 1;
+      if (cur < 100) return 2.5;
+      if (cur < 500) return 5;
+      return 10;
+    }
+
+    function minAllowedBid(lot) {
+      const cur = Number(lot.current_bid || 0);
+      const start = Number(lot.starting_bid || 5);
+      if (cur <= 0) return Math.max(start, 5);
+      return Number((cur + minBidIncrement(cur)).toFixed(2));
+    }
+
+    function calcAllIn(lot, bidAmt) {
+      const bp = Number(lot.buyer_premium_pct ?? 15);
+      const tax = Number(lot.tax_pct ?? 8.6);
+      return Number((bidAmt * (1 + bp / 100) * (1 + tax / 100)).toFixed(2));
+    }
+
     function formatUpdatedAgo(unixSec) {
       if (!unixSec) return "Updated unknown";
       const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - unixSec));
@@ -523,8 +1027,7 @@
       const hrs = Math.floor(mins / 60);
       const remM = mins % 60;
       if (hrs < 24) return "Updated " + hrs + "h " + (remM ? remM + "m " : "") + "ago";
-      const days = Math.floor(hrs / 24);
-      return "Updated " + days + "d ago";
+      return "Updated " + Math.floor(hrs / 24) + "d ago";
     }
 
     function formatTimeLeft(endsUnix) {
@@ -541,8 +1044,7 @@
 
     function formatCloseMst(endsUnix) {
       if (!endsUnix) return "";
-      const d = new Date(endsUnix * 1000);
-      const parts = new Intl.DateTimeFormat("en-US", {
+      return new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Phoenix",
         weekday: "short",
         month: "numeric",
@@ -550,14 +1052,20 @@
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
-      }).format(d);
-      return parts + " MST";
+      }).format(new Date(endsUnix * 1000)) + " MST";
     }
 
-    function activeDeals() {
+    function visibleDeals(checklistItems) {
       if (!state.data || !Array.isArray(state.data.deals)) return [];
       const nowSec = Date.now() / 1000;
-      return state.data.deals.filter(d => !d.ends_unix || d.ends_unix > nowSec);
+      const out = [];
+      for (const d of state.data.deals) {
+        if (d.ends_unix && d.ends_unix <= nowSec) continue;
+        const m = matchLotToChecklist(d, checklistItems);
+        if (m.isBought) continue;
+        out.push({ ...d, _matchedItems: m.matched });
+      }
+      return out;
     }
 
     function sortDeals(list) {
@@ -572,6 +1080,28 @@
       return copy;
     }
 
+    function renderChecklist(items) {
+      const boughtCount = items.filter(i => i.status === "bought").length;
+      els.checklistProgress.textContent = `${boughtCount}/${items.length} bought`;
+      els.unsyncedBadge.style.display = hasUnsyncedChanges() ? "inline-block" : "none";
+
+      els.checklistGroups.innerHTML = CATEGORIES.map(cat => {
+        const groupItems = items.filter(i => i.category === cat.key);
+        if (!groupItems.length) return "";
+        const rows = groupItems.map(it => {
+          const bought = it.status === "bought";
+          return `<label class="cl-item${bought ? " bought" : ""}">
+            <input type="checkbox" data-cl-id="${esc(it.id)}" ${bought ? "checked" : ""} />
+            <span class="cl-label">${esc(it.label)}</span>
+          </label>`;
+        }).join("");
+        return `<div class="cl-group">
+          <div class="cl-group-title" style="color:${cat.color}">${esc(cat.label)}</div>
+          ${rows}
+        </div>`;
+      }).join("");
+    }
+
     function renderChips(openDeals) {
       const counts = {};
       for (const c of CATEGORIES) counts[c.key] = 0;
@@ -580,12 +1110,10 @@
           if (cat in counts) counts[cat]++;
         }
       }
-
       const items = [
         { key: "all", label: "All", count: openDeals.length, color: "#38bdf8", bg: "rgba(56, 189, 248, 0.22)" },
         ...CATEGORIES.map(c => ({ ...c, count: counts[c.key] })),
       ];
-
       els.categoryChips.innerHTML = items.map(item => {
         const active = state.selectedCat === item.key ? " active" : "";
         return `<button class="chip${active}" type="button" data-cat="${esc(item.key)}" style="--chip-color:${item.color};--chip-bg:${item.bg}">
@@ -595,7 +1123,7 @@
       }).join("");
     }
 
-    function renderCard(d) {
+    function renderCard(d, pendingBids) {
       const tl = formatTimeLeft(d.ends_unix);
       const pct = Math.round((d.pct_of_retail || 0) * 100);
       const bidText = d.current_bid > 0
@@ -613,8 +1141,21 @@
 
       const locParts = [d.seller, d.city, d.distance_mi != null ? d.distance_mi + " mi" : ""].filter(Boolean).join(" · ");
 
-      return `<a class="card${tl.urgent ? " urgent" : ""}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
-        <div class="card-top">
+      const firstMatch = (d._matchedItems || [])[0];
+      const matchHtml = firstMatch
+        ? `<div class="cl-match-group">
+            <span class="cl-match-pill">${esc(firstMatch.label)}</span>
+            <button class="bought-btn" type="button" data-mark-bought="${esc(firstMatch.id)}">Bought ✓</button>
+          </div>`
+        : `<span></span>`;
+
+      const pend = pendingBids[d.lot_id];
+      const bidBtnHtml = pend
+        ? `<button class="bid-btn pending" type="button" data-bid-lot="${esc(d.lot_id)}">Bid pending (${money(pend.max_bid)})</button>`
+        : `<button class="bid-btn" type="button" data-bid-lot="${esc(d.lot_id)}">Bid…</button>`;
+
+      return `<article class="card${tl.urgent ? " urgent" : ""}">
+        <a class="card-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
           <div class="thumb-wrap">
             ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : "No photo"}
             <span class="pct-badge">${pct}%</span>
@@ -628,7 +1169,7 @@
             </div>
             <div class="retail-detail">Retail ${money(d.retail)}</div>
           </div>
-        </div>
+        </a>
         <div class="card-foot">
           <div class="time-row">
             <span class="time-left${tl.urgent ? " urgent" : ""}">${esc(tl.text)}</span>
@@ -640,13 +1181,17 @@
             ${condText ? `<span class="cond-tag">${esc(condText)}</span>` : ""}
             ${hasBoxDmg ? `<span class="flag-tag">Box wear noted</span>` : ""}
           </div>
+          <div class="card-actions">
+            ${matchHtml}
+            ${bidBtnHtml}
+          </div>
         </div>
-      </a>`;
+      </article>`;
     }
 
-    function renderSection(title, subtitle, deals) {
+    function renderSection(title, subtitle, deals, pendingBids) {
       const body = deals.length
-        ? `<div class="grid">${deals.map(renderCard).join("")}</div>`
+        ? `<div class="grid">${deals.map(d => renderCard(d, pendingBids)).join("")}</div>`
         : `<div class="empty-state">No open deals match this filter right now.</div>`;
       return `<section class="section">
         <div class="section-head">
@@ -658,8 +1203,11 @@
     }
 
     function render() {
+      const checklistItems = getMergedChecklist();
+      renderChecklist(checklistItems);
+
       if (!state.data) return;
-      const openDeals = activeDeals();
+      const openDeals = visibleDeals(checklistItems);
       renderChips(openDeals);
 
       const ageMin = Math.floor((Date.now() / 1000 - (state.data.generated_unix || 0)) / 60);
@@ -672,20 +1220,83 @@
 
       const wv = sortDeals(filtered.filter(d => d.tier === "west_valley"));
       const far = sortDeals(filtered.filter(d => d.tier === "farther_metro"));
+      const pendingBids = getPendingBids();
 
       els.summaryCount.textContent = `${filtered.length} open${state.data.az_auctions ? " · " + state.data.az_auctions + " AZ auctions" : ""}`;
 
       els.app.innerHTML =
-        renderSection("West Valley · under 50% of retail", "≤15 mi from Surprise", wv) +
-        renderSection("Far Phoenix · huge deals (≤35%)", "15–50 mi · ≥$300 retail", far);
+        renderSection("West Valley · under 50% of retail", "≤15 mi from Surprise", wv, pendingBids) +
+        renderSection("Far Phoenix · huge deals (≤35%)", "15–50 mi · ≥$300 retail", far, pendingBids);
     }
 
-    async function loadDeals() {
+    // Bid Modal logic
+    function openBidModal(lotId) {
+      const lot = (state.data?.deals || []).find(d => d.lot_id === lotId);
+      if (!lot) return;
+      state.activeBidLot = lot;
+      const minBid = minAllowedBid(lot);
+      const pending = getPendingBids()[lotId];
+
+      els.bidLotTitle.textContent = lot.title;
+      els.bidModalStats.innerHTML = `
+        <span>Current: <strong>${lot.current_bid > 0 ? money(lot.current_bid) : "No bids (" + money(lot.starting_bid || 5) + " start)"}</strong></span>
+        <span>Min next: <strong>${money(minBid)}</strong></span>
+        <span>Retail: <strong>${money(lot.retail)}</strong></span>
+      `;
+      els.maxBidInput.min = String(minBid);
+      els.maxBidInput.value = String(pending ? Math.max(pending.max_bid, minBid) : minBid);
+      els.bidConfirmCheck.checked = false;
+      updateBidPreview();
+      els.bidModalBackdrop.classList.add("open");
+      setTimeout(() => els.maxBidInput.focus(), 50);
+    }
+
+    function closeBidModal() {
+      els.bidModalBackdrop.classList.remove("open");
+      state.activeBidLot = null;
+    }
+
+    function updateBidPreview() {
+      const lot = state.activeBidLot;
+      if (!lot) return;
+      const minBid = minAllowedBid(lot);
+      const val = parseFloat(els.maxBidInput.value);
+      const bp = Number(lot.buyer_premium_pct ?? 15);
+      const tax = Number(lot.tax_pct ?? 8.6);
+
+      if (!Number.isFinite(val) || val < minBid) {
+        els.allInPreview.className = "all-in-preview bad";
+        els.allInPreview.textContent = `Enter at least ${money2(minBid)} (current bid + increment).`;
+        els.bidConfirmBtn.disabled = true;
+        return;
+      }
+
+      const allIn = calcAllIn(lot, val);
+      const pct = lot.retail ? Math.round((allIn / lot.retail) * 100) : 0;
+      els.allInPreview.className = "all-in-preview";
+      els.allInPreview.textContent = `Est. all-in at max: ${money2(allIn)} (${bp}% BP + ${tax}% tax · ${pct}% of retail)`;
+      els.bidConfirmBtn.disabled = !els.bidConfirmCheck.checked;
+    }
+
+    function openGitHubIssue(title, bodyObj) {
+      const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(JSON.stringify(bodyObj, null, 2))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    async function loadAll() {
       try {
         els.refreshBtn.disabled = true;
-        const res = await fetch("deals.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        state.data = await res.json();
+        const ts = Date.now();
+        const [dealsRes, clRes] = await Promise.all([
+          fetch("deals.json?t=" + ts, { cache: "no-store" }),
+          fetch("checklist.json?t=" + ts, { cache: "no-store" }).catch(() => null),
+        ]);
+        if (!dealsRes.ok) throw new Error("HTTP " + dealsRes.status);
+        state.data = await dealsRes.json();
+        if (clRes && clRes.ok) {
+          const clJson = await clRes.json();
+          state.baseChecklist = Array.isArray(clJson.items) ? clJson.items : [];
+        }
         render();
       } catch (err) {
         els.statusDot.className = "dot err";
@@ -697,6 +1308,58 @@
         els.refreshBtn.disabled = false;
       }
     }
+
+    // Event bindings
+    els.checklistToggle.addEventListener("click", () => {
+      const open = els.checklistPanel.classList.toggle("open");
+      els.checklistToggle.setAttribute("aria-expanded", String(open));
+      els.checklistChevron.textContent = open ? "▴" : "▾";
+    });
+
+    els.checklistGroups.addEventListener("change", (e) => {
+      const cb = e.target.closest("input[data-cl-id]");
+      if (!cb) return;
+      setChecklistStatus(cb.dataset.clId, cb.checked ? "bought" : "needed");
+    });
+
+    els.addItemForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const label = els.newLabel.value.trim();
+      if (!label) return;
+      const category = els.newCategory.value;
+      const rawKws = els.newKeywords.value.trim();
+      const keywords = (rawKws ? rawKws.split(",") : [label])
+        .map(k => k.trim().toLowerCase())
+        .filter(Boolean);
+      const id = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("item-" + Date.now());
+      const ov = getChecklistOverrides();
+      ov.customItems = ov.customItems.filter(ci => ci.id !== id);
+      ov.customItems.push({ id, category, label, keywords, status: "needed" });
+      ov.statuses[id] = "needed";
+      writeJsonLS(LS_CHECKLIST, ov);
+      els.newLabel.value = "";
+      els.newKeywords.value = "";
+      render();
+    });
+
+    els.syncChecklistBtn.addEventListener("click", () => {
+      const merged = getMergedChecklist();
+      const statuses = Object.fromEntries(merged.map(i => [i.id, i.status]));
+      const baseIds = new Set(state.baseChecklist.map(i => i.id));
+      const custom_items = merged
+        .filter(i => !baseIds.has(i.id))
+        .map(({ id, category, label, keywords, status }) => ({ id, category, label, keywords, status }));
+      openGitHubIssue("checklist-sync", {
+        type: "checklist_sync",
+        statuses,
+        custom_items,
+      });
+    });
+
+    els.resetLocalBtn.addEventListener("click", () => {
+      localStorage.removeItem(LS_CHECKLIST);
+      render();
+    });
 
     els.categoryChips.addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
@@ -713,27 +1376,61 @@
       render();
     });
 
-    els.refreshBtn.addEventListener("click", loadDeals);
+    els.app.addEventListener("click", (e) => {
+      const boughtBtn = e.target.closest("[data-mark-bought]");
+      if (boughtBtn) {
+        setChecklistStatus(boughtBtn.dataset.markBought, "bought");
+        return;
+      }
+      const bidBtn = e.target.closest("[data-bid-lot]");
+      if (bidBtn) {
+        openBidModal(bidBtn.dataset.bidLot);
+      }
+    });
 
-    // Tick countdowns + hide closed lots every 30s
-    setInterval(() => {
-      if (state.data) render();
-    }, 30000);
+    els.maxBidInput.addEventListener("input", updateBidPreview);
+    els.bidConfirmCheck.addEventListener("change", updateBidPreview);
+    els.bidCancelBtn.addEventListener("click", closeBidModal);
+    els.bidModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.bidModalBackdrop) closeBidModal();
+    });
 
-    // Re-fetch deals.json every 5 minutes while page is open
-    setInterval(() => {
-      if (!document.hidden) loadDeals();
-    }, 5 * 60 * 1000);
+    els.bidConfirmBtn.addEventListener("click", () => {
+      const lot = state.activeBidLot;
+      if (!lot) return;
+      const maxBid = Number(parseFloat(els.maxBidInput.value).toFixed(2));
+      const allInAtMax = calcAllIn(lot, maxBid);
+      const pending = getPendingBids();
+      pending[lot.lot_id] = { max_bid: maxBid, all_in_at_max: allInAtMax, requested_at: new Date().toISOString() };
+      writeJsonLS(LS_PENDING_BIDS, pending);
 
+      openGitHubIssue(`bid-request lot ${lot.lot_id} max $${maxBid}`, {
+        type: "bid_request",
+        lot_id: lot.lot_id,
+        auction_id: lot.auction_id,
+        lot_url: lot.url,
+        title: lot.title,
+        max_bid: maxBid,
+        all_in_at_max: allInAtMax,
+        closes_at: lot.ends_iso,
+      });
+      closeBidModal();
+      render();
+    });
+
+    els.refreshBtn.addEventListener("click", loadAll);
+
+    setInterval(() => { if (state.data) render(); }, 30000);
+    setInterval(() => { if (!document.hidden) loadAll(); }, 5 * 60 * 1000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && state.data) {
         const ageSec = Date.now() / 1000 - (state.data.generated_unix || 0);
-        if (ageSec > 300) loadDeals();
+        if (ageSec > 300) loadAll();
         else render();
       }
     });
 
-    loadDeals();
+    loadAll();
   </script>
 </body>
 </html>
