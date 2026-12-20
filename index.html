@@ -594,6 +594,11 @@
       cursor: pointer;
       margin-left: auto;
     }
+    .bid-btn.draft {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
     .bid-btn.pending {
       background: rgba(56, 189, 248, 0.18);
       color: #bae6fd;
@@ -837,9 +842,25 @@
         <input id="bidConfirmCheck" type="checkbox" />
         <span>I understand this commits real money if I win</span>
       </label>
+      <div id="bidMinNote" class="bid-min-note" style="margin-top:6px;font-size:0.72rem;color:var(--muted)"></div>
       <div class="modal-buttons">
         <button id="bidCancelBtn" class="btn-cancel" type="button">Cancel</button>
         <button id="bidConfirmBtn" class="btn-confirm" type="button" disabled>Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bidDraftBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bidDraftHeading">
+    <div class="modal">
+      <h3 id="bidDraftHeading">Did you submit the GitHub issue?</h3>
+      <div id="bidDraftText" class="modal-lot-title"></div>
+      <div class="red-warning">
+        The bid request only reaches Clanker after you submit the prefilled issue on GitHub. Nothing is bid until you confirm once more in Grok Bot chat.
+      </div>
+      <div class="modal-buttons" style="flex-wrap:wrap">
+        <button id="bidDraftDiscardBtn" class="btn-cancel" type="button">Discard draft</button>
+        <button id="bidDraftLaterBtn" class="btn-cancel" type="button">Not yet (keep draft)</button>
+        <button id="bidDraftSubmittedBtn" class="btn-confirm" type="button">I submitted it</button>
       </div>
     </div>
   </div>
@@ -982,15 +1003,44 @@
       render();
     }
 
+    // Checklist matching: mirror of checklist_match.py (whole word/phrase + item exclusions).
+    const CL_DOOR_IDS = new Set(["exterior-door", "interior-doors"]);
+    const CL_FRIDGE_RE = /(?<![a-z0-9])(refrigerators?|fridges?|freezers?)(?![a-z0-9])/i;
+    const CL_COUNTERTOP_EXCLUDE_RE = /(?<![a-z0-9])(dish\s*washers?|microwaves?)(?![a-z0-9])/i;
+    const clPatternCache = new Map();
+
+    function clKeywordPattern(kw) {
+      if (!clPatternCache.has(kw)) {
+        const parts = kw.trim().toLowerCase().split(/\s+/).filter(Boolean)
+          .map(p => p.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"));
+        clPatternCache.set(kw, new RegExp("(?<![a-z0-9])" + parts.join("\\s+") + "(?:es|s)?(?![a-z0-9])", "i"));
+      }
+      return clPatternCache.get(kw);
+    }
+
+    function clKeywordMatches(title, kw) {
+      if (!kw || !String(kw).trim()) return false;
+      return clKeywordPattern(String(kw)).test(String(title || ""));
+    }
+
+    function clItemMatches(title, item) {
+      const kws = (item.keywords || []).map(k => String(k)).filter(k => k.trim());
+      if (!kws.length) return false;
+      const t = String(title || "");
+      const id = String(item.id || "");
+      if (CL_DOOR_IDS.has(id) && CL_FRIDGE_RE.test(t)) return false;
+      if (id === "countertop" && CL_COUNTERTOP_EXCLUDE_RE.test(t)) return false;
+      if ((item.exclude_keywords || []).some(ex => clKeywordMatches(t, ex))) return false;
+      return kws.some(kw => clKeywordMatches(t, kw));
+    }
+
     function matchLotToChecklist(lot, checklistItems) {
-      const tl = String(lot.title || "").toLowerCase();
+      // Keyword match only (not the exported checklist_ids), so the page uses the
+      // same rule as the scanner even when deals.json was exported by older code.
       let isBought = false;
       const matched = [];
       for (const it of checklistItems) {
-        const kws = (it.keywords || []).map(k => String(k).toLowerCase()).filter(Boolean);
-        const hitById = Array.isArray(lot.checklist_ids) && lot.checklist_ids.includes(it.id);
-        const hitByKw = kws.some(kw => tl.includes(kw));
-        if (hitById || hitByKw) {
+        if (clItemMatches(lot.title, it)) {
           if (it.status === "bought") isBought = true;
           else matched.push(it);
         }
@@ -999,6 +1049,7 @@
     }
 
     function minBidIncrement(cur) {
+      // Fallback estimate only, used when the export lacks minimum_bid.
       if (cur < 25) return 1;
       if (cur < 100) return 2.5;
       if (cur < 500) return 5;
@@ -1006,10 +1057,17 @@
     }
 
     function minAllowedBid(lot) {
+      const siteMin = Number(lot.minimum_bid);
+      if (Number.isFinite(siteMin) && siteMin > 0) return Number(siteMin.toFixed(2));
       const cur = Number(lot.current_bid || 0);
       const start = Number(lot.starting_bid || 5);
       if (cur <= 0) return Math.max(start, 5);
       return Number((cur + minBidIncrement(cur)).toFixed(2));
+    }
+
+    function minBidIsFromSite(lot) {
+      const siteMin = Number(lot.minimum_bid);
+      return Number.isFinite(siteMin) && siteMin > 0;
     }
 
     function calcAllIn(lot, bidAmt) {
@@ -1150,9 +1208,12 @@
         : `<span></span>`;
 
       const pend = pendingBids[d.lot_id];
-      const bidBtnHtml = pend
-        ? `<button class="bid-btn pending" type="button" data-bid-lot="${esc(d.lot_id)}">Bid pending (${money(pend.max_bid)})</button>`
-        : `<button class="bid-btn" type="button" data-bid-lot="${esc(d.lot_id)}">Bid…</button>`;
+      let bidBtnHtml = `<button class="bid-btn" type="button" data-bid-lot="${esc(d.lot_id)}">Bid…</button>`;
+      if (pend && pend.status === "submitted") {
+        bidBtnHtml = `<button class="bid-btn pending" type="button" data-bid-lot="${esc(d.lot_id)}">Bid pending (${money(pend.max_bid)})</button>`;
+      } else if (pend) {
+        bidBtnHtml = `<button class="bid-btn draft" type="button" data-bid-draft="${esc(d.lot_id)}">Draft (${money(pend.max_bid)}) · confirm</button>`;
+      }
 
       return `<article class="card${tl.urgent ? " urgent" : ""}">
         <a class="card-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
@@ -1240,12 +1301,16 @@
       els.bidLotTitle.textContent = lot.title;
       els.bidModalStats.innerHTML = `
         <span>Current: <strong>${lot.current_bid > 0 ? money(lot.current_bid) : "No bids (" + money(lot.starting_bid || 5) + " start)"}</strong></span>
-        <span>Min next: <strong>${money(minBid)}</strong></span>
+        <span>${minBidIsFromSite(lot) ? "Min next bid" : "Min next (estimate)"}: <strong>${money(minBid)}</strong></span>
         <span>Retail: <strong>${money(lot.retail)}</strong></span>
       `;
       els.maxBidInput.min = String(minBid);
       els.maxBidInput.value = String(pending ? Math.max(pending.max_bid, minBid) : minBid);
       els.bidConfirmCheck.checked = false;
+      const minNote = document.getElementById("bidMinNote");
+      minNote.textContent = minBidIsFromSite(lot)
+        ? "Minimum is LocalAuctions' own next-minimum bid from the last scan; Clanker re-checks the live minimum before any bid."
+        : "Minimum is an estimate; Clanker confirms the real minimum before any bid.";
       updateBidPreview();
       els.bidModalBackdrop.classList.add("open");
       setTimeout(() => els.maxBidInput.focus(), 50);
@@ -1266,7 +1331,7 @@
 
       if (!Number.isFinite(val) || val < minBid) {
         els.allInPreview.className = "all-in-preview bad";
-        els.allInPreview.textContent = `Enter at least ${money2(minBid)} (current bid + increment).`;
+        els.allInPreview.textContent = `Enter at least ${money2(minBid)} (${minBidIsFromSite(lot) ? "LocalAuctions minimum next bid" : "estimated current bid + increment"}).`;
         els.bidConfirmBtn.disabled = true;
         return;
       }
@@ -1382,6 +1447,11 @@
         setChecklistStatus(boughtBtn.dataset.markBought, "bought");
         return;
       }
+      const draftBtn = e.target.closest("[data-bid-draft]");
+      if (draftBtn) {
+        openBidDraftStep(draftBtn.dataset.bidDraft);
+        return;
+      }
       const bidBtn = e.target.closest("[data-bid-lot]");
       if (bidBtn) {
         openBidModal(bidBtn.dataset.bidLot);
@@ -1401,7 +1471,7 @@
       const maxBid = Number(parseFloat(els.maxBidInput.value).toFixed(2));
       const allInAtMax = calcAllIn(lot, maxBid);
       const pending = getPendingBids();
-      pending[lot.lot_id] = { max_bid: maxBid, all_in_at_max: allInAtMax, requested_at: new Date().toISOString() };
+      pending[lot.lot_id] = { max_bid: maxBid, all_in_at_max: allInAtMax, status: "draft", requested_at: new Date().toISOString() };
       writeJsonLS(LS_PENDING_BIDS, pending);
 
       openGitHubIssue(`bid-request lot ${lot.lot_id} max $${maxBid}`, {
@@ -1415,6 +1485,46 @@
         closes_at: lot.ends_iso,
       });
       closeBidModal();
+      render();
+      openBidDraftStep(lot.lot_id);
+    });
+
+    function openBidDraftStep(lotId) {
+      const pend = getPendingBids()[lotId];
+      if (!pend) return;
+      state.draftLotId = lotId;
+      document.getElementById("bidDraftText").textContent =
+        `Lot ${lotId}: max bid ${money(pend.max_bid)}. If the GitHub tab didn't open or you didn't press "Submit new issue", choose "Not yet".`;
+      document.getElementById("bidDraftBackdrop").classList.add("open");
+    }
+
+    function closeBidDraftStep() {
+      document.getElementById("bidDraftBackdrop").classList.remove("open");
+      state.draftLotId = null;
+    }
+
+    document.getElementById("bidDraftSubmittedBtn").addEventListener("click", () => {
+      const id = state.draftLotId;
+      if (id) {
+        const pending = getPendingBids();
+        if (pending[id]) {
+          pending[id].status = "submitted";
+          pending[id].submitted_at = new Date().toISOString();
+          writeJsonLS(LS_PENDING_BIDS, pending);
+        }
+      }
+      closeBidDraftStep();
+      render();
+    });
+    document.getElementById("bidDraftLaterBtn").addEventListener("click", () => { closeBidDraftStep(); render(); });
+    document.getElementById("bidDraftDiscardBtn").addEventListener("click", () => {
+      const id = state.draftLotId;
+      if (id) {
+        const pending = getPendingBids();
+        delete pending[id];
+        writeJsonLS(LS_PENDING_BIDS, pending);
+      }
+      closeBidDraftStep();
       render();
     });
 
